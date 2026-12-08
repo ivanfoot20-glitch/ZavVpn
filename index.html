@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZavVpn</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#10142b;--panel:#1b2142;--line:#2e3666;--text:#f1f3ff;--mute:#9aa2cf;--accent:#7c8cff;--ok:#5ee6d0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:20px 16px 110px;max-width:480px;margin:auto}
+h1{font-size:26px;letter-spacing:-.5px}
+.sub{color:var(--mute)}
+.dial{width:170px;height:170px;margin:24px auto;border-radius:50%;display:grid;place-items:center;text-align:center;padding:16px;background:var(--panel);border:3px solid var(--line);transition:border-color .4s,box-shadow .4s}
+.dial.on{border-color:var(--ok);box-shadow:0 0 0 10px #5ee6d01f}
+.dial b{font-size:44px;display:block}
+.list{display:grid;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.srv{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;background:var(--panel);border:2px solid transparent;border-radius:14px;text-align:left;transition:border-color .25s,transform .15s}
+.srv:active{transform:scale(.98)}
+.srv[aria-pressed=true]{border-color:var(--accent)}
+.srv i{font-style:normal;font-size:24px}
+.srv span{flex:1}
+.srv small{color:var(--mute)}
+.go{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:448px;margin:auto;padding:17px;border:0;border-radius:16px;background:var(--accent);color:#0b0e22;font-weight:700;transition:opacity .25s}
+.go:disabled{opacity:.4}
+button:focus-visible{outline:2px solid var(--ok)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>ZavVpn</h1>
+<p class="sub">Выберите сервер и получите ключ</p>
+<div class="dial" id="dial"><div><b id="flag">🌐</b><span id="name">Сервер не выбран</span></div></div>
+<div class="list" id="list"></div>
+<button class="go" id="go" disabled>Получить ключ</button>
+<script>
+// 8 мест под серверы. Номера должны совпадать с bot.py
+const servers=[
+ ["🇳🇱","Нидерланды"],["🇩🇪","Германия"],["🇫🇮","Финляндия"],["🇸🇪","Швеция"],
+ ["🇵🇱","Польша"],["🇹🇷","Турция"],["🇺🇸","США"],["🇯🇵","Япония"]];
+const tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();tg?.setHeaderColor?.("#10142b");tg?.setBackgroundColor?.("#10142b");
+const $=id=>document.getElementById(id);
+let chosen=null;
+servers.forEach(([flag,name],i)=>{
+  const b=document.createElement("button");
+  b.className="srv";b.setAttribute("aria-pressed","false");
+  b.innerHTML=`<i>${flag}</i><span>${name}</span><small>Сервер ${i+1}</small>`;
+  b.onclick=()=>{
+    chosen=i+1;
+    document.querySelectorAll(".srv").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("flag").textContent=flag;$("name").textContent=name;
+    $("dial").classList.add("on");$("go").disabled=false;
+    tg?.HapticFeedback?.selectionChanged();
+  };
+  $("list").append(b);
+});
+$("go").onclick=()=>tg?.initData!==undefined&&tg.platform!=="unknown"
+  ?tg.sendData(String(chosen))
+  :alert("Откройте приложение через кнопку в боте");
+</script>
+</body>
+</html>
